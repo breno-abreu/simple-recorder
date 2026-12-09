@@ -190,9 +190,6 @@ bool App::init(HWND hwnd, float dpiScale) {
     ImGuiIO& io = ImGui::GetIO();
     io.IniFilename = nullptr;
     loadSettings();
-    // o app sempre abre sem projeto: pergunta logo o nome do projeto novo (ou deixa abrir um existente)
-    nameOpen_ = true;
-    nameStartup_ = true;
     if (!loadFonts()) toast("Não foi possível carregar as fontes embutidas \xE2\x80\x94 usando fonte padrão.", true);
     setupStyle();
     applyColors();
@@ -608,6 +605,7 @@ void App::doOpenProject() {
     redo_.clear();
     path_ = p;
     projectName_ = FileIO::toUtf8(fs::path(p).stem().wstring());
+    projectNamed_ = true;
     hasSel_ = false;
     viewStart_ = std::max(0.0, pd.viewStart);
     fpp_ = std::clamp(pd.framesPerPixel, 0.05, 1e6);
@@ -631,8 +629,11 @@ bool App::saveProject(bool saveAs) {
     std::wstring p = path_;
     if (saveAs || p.empty()) {
         int idx = 1;
-        p = FileIO::saveDialog(hwnd_, kProjectFilter, L"srproj", path_.empty() ? FileIO::fromUtf8(projectName_) + L".srproj" : path_,
-                               idx);
+        // projeto ainda sem nome: o nome é dado aqui, na janela de salvar
+        std::wstring initial = !path_.empty()        ? path_
+                               : projectNamed_       ? FileIO::fromUtf8(projectName_) + L".srproj"
+                                                     : std::wstring();
+        p = FileIO::saveDialog(hwnd_, kProjectFilter, L"srproj", initial, idx);
         ImGui::GetIO().ClearInputKeys();
         if (p.empty()) return false;
     }
@@ -651,6 +652,8 @@ bool App::saveProject(bool saveAs) {
         return false;
     }
     path_ = p;
+    projectName_ = FileIO::toUtf8(fs::path(p).stem().wstring());
+    projectNamed_ = true;
     dirty_ = false;
     toast("Projeto salvo.");
     return true;
@@ -897,7 +900,7 @@ void App::drawNameDialog() {
         nameOpen_ = false;
         appearing = true;
     }
-    if (!beginModal(kId, 440.f)) return;  // na abertura há um botão a mais
+    if (!beginModal(kId, 400.f)) return;
     const float w = ImGui::GetContentRegionAvail().x;
     modalTitle(nullptr, C::accent, "Novo projeto");
     modalText("Qual é o nome do projeto?", C::dim);
@@ -920,24 +923,13 @@ void App::drawNameDialog() {
 
     const float bw = 130 * S;
     const bool keys = ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows);
-    // botões juntos à direita. Na abertura não há "Cancelar": só dá para criar com nome ou abrir um existente
-    bool openExisting = false, cancel = false;
-    const float leftW = nameStartup_ ? 170 * S : bw;
-    ImGui::SetCursorPosX(ImGui::GetStyle().WindowPadding.x + w - bw - 8 * S - leftW);
-    if (nameStartup_)
-        openExisting = modalButton(ICON_FA_FOLDER_OPEN "  Abrir existente", leftW, 0);
-    else
-        cancel = modalButton("Cancelar", bw, 0) || (keys && ImGui::IsKeyPressed(ImGuiKey_Escape, false));
+    // botões juntos à direita
+    ImGui::SetCursorPosX(ImGui::GetStyle().WindowPadding.x + w - 2 * bw - 8 * S);
+    bool cancel = modalButton("Cancelar", bw, 0) || (keys && ImGui::IsKeyPressed(ImGuiKey_Escape, false));
     ImGui::SameLine(0, 8 * S);
     bool create = modalButton(ICON_FA_FILE_CIRCLE_PLUS "  Criar", bw, 1) || enter;
-    if (openExisting) {
+    if (cancel) {
         ImGui::CloseCurrentPopup();
-        openProject();
-        if (path_.empty()) nameOpen_ = true;  // não abriu nada (cancelou ou deu erro): volta a pedir o nome
-        else nameStartup_ = false;
-    } else if (cancel) {
-        ImGui::CloseCurrentPopup();
-        nameStartup_ = false;
     } else if (create) {
         std::string name = cleanProjectName(nameBuf_);
         if (name.empty()) {
@@ -945,9 +937,9 @@ void App::drawNameDialog() {
             nameRefocus_ = true;
         } else {
             ImGui::CloseCurrentPopup();
-            nameStartup_ = false;
             doNewProject();
             projectName_ = name;
+            projectNamed_ = true;
             toast("Projeto criado: " + name);
         }
     }

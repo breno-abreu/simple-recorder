@@ -170,6 +170,7 @@ private:
     std::string projectName_ = "Sem título";  // nome mostrado enquanto o projeto não tem arquivo
     char nameBuf_[128] = {};
     std::string nameErr_;
-    bool nameOpen_ = false, nameRefocus_ = false, nameStartup_ = false;
+    bool nameOpen_ = false, nameRefocus_ = false;
+    bool projectNamed_ = false;  // false até o projeto ganhar nome (Novo, Abrir ou Salvar)
     bool confirmOpen_ = false, closeNow_ = false, closeAfterExport_ = false;
 };

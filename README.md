@@ -14,7 +14,7 @@ Every build updates the **release version** at `release\SimpleRecorder.exe`. It 
 
 ## Usage
 
-When the app starts, it asks for the name of a new project, or lets you open an existing one.
+The app opens straight into an empty, untitled project. You give it a name when you save it for the first time, or when you start a new one with Ctrl+N.
 
 | Action | How |
 |---|---|
