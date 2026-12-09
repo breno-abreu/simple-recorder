@@ -104,7 +104,8 @@ private:
     void drawMeter(ImVec2 p, ImVec2 size, const MeterState& m);
     bool clipLed(const char* id, ImVec2 p, ImVec2 size, const MeterState& a, const MeterState& b);
     void drawFader(ImVec2 p, ImVec2 size);
-    bool deviceCombo(const char* id, const std::vector<AudioDevice>& devs, int current, float width, int& chosen);
+    bool deviceCombo(const char* id, const char* icon, const std::vector<AudioDevice>& devs, int current, float width,
+                     int& chosen);
 
     double frameToX(double f) const { return laneL_ + (f - viewStart_) / fpp_; }
     int64_t xToFrame(double x) const;

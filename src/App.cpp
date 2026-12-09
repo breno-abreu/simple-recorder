@@ -1215,21 +1215,100 @@ bool App::iconButton(const char* id, const char* icon, ImVec2 pos, ImVec2 size, 
     return clicked;
 }
 
-bool App::deviceCombo(const char* id, const std::vector<AudioDevice>& devs, int current, float width, int& chosen) {
+// Caixa de seleção de dispositivo no visual do app: ícone, nome e seta discreta; lista com ✓ no item atual.
+bool App::deviceCombo(const char* id, const char* icon, const std::vector<AudioDevice>& devs, int current, float width,
+                      int& chosen) {
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const bool disabled = (ImGui::GetCurrentContext()->CurrentItemFlags & ImGuiItemFlags_Disabled) != 0;  // dentro de BeginDisabled(true)
+    const float h = 40 * S, r = 10 * S;
+    const ImVec2 p = ImGui::GetCursorScreenPos(), e(p.x + width, p.y + h);
+    ImGui::PushID(id);
+    const bool clicked = ImGui::InvisibleButton("##field", ImVec2(width, h));
+    const bool hov = ImGui::IsItemHovered() && !disabled;
+    const bool open = ImGui::IsPopupOpen("##list");
+    if (clicked && !disabled) ImGui::OpenPopup("##list");
+    if (hov) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+
+    // campo
+    const float a = disabled ? 0.5f : 1.f;
+    dl->AddRectFilled(p, e, open ? C::panel : hov ? C::panel3 : C::panel2, r);
+    dl->AddRect(p, e, open ? C::accent : hov ? C::faint : C::border, r, 0, open ? 1.5f * S : 1.f * S);
+    const float isz = 26 * S;
+    const ImVec2 ia(p.x + 7 * S, p.y + (h - isz) * 0.5f), ib(ia.x + isz, ia.y + isz);
+    dl->AddRectFilled(ia, ib, withAlpha(C::accent, (open || hov ? 0.16f : 0.11f) * a), 7 * S);
+    textCentered(dl, fIcon_, ia, ib, withAlpha(C::accent, a), icon);
+    const char* name = current >= 0 && current < (int)devs.size() ? devs[current].name.c_str() : "Nenhum dispositivo";
+    const float tx = ib.x + 10 * S, chevX = e.x - 26 * S;
+    dl->PushClipRect(ImVec2(tx, p.y), ImVec2(chevX - 6 * S, e.y), true);
+    text(dl, fUI_, ImVec2(tx, p.y + (h - fUI_->FontSize) * 0.5f), withAlpha(C::text, a), name);
+    dl->PopClipRect();
+    textCentered(dl, fSmall_, ImVec2(chevX, p.y), ImVec2(e.x - 8 * S, e.y), withAlpha(open ? C::accent : C::dim, a),
+                 open ? ICON_FA_CHEVRON_UP : ICON_FA_CHEVRON_DOWN);
+    if (hov && textSize(fUI_, name).x > chevX - 6 * S - tx) ImGui::SetItemTooltip("%s", name);
+
+    // lista
     bool changed = false;
-    const char* preview = current >= 0 && current < (int)devs.size() ? devs[current].name.c_str() : "(nenhuma)";
-    ImGui::SetNextItemWidth(width);
-    if (ImGui::BeginCombo(id, preview, ImGuiComboFlags_HeightLarge)) {
+    ImGui::SetNextWindowPos(ImVec2(p.x, e.y + 6 * S));
+    ImGui::SetNextWindowSizeConstraints(ImVec2(width, 0), ImVec2(std::max(width, 380 * S), 420 * S));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(6 * S, 6 * S));
+    ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, 12 * S);
+    ImGui::PushStyleVar(ImGuiStyleVar_PopupBorderSize, 0.f);
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 2 * S));
+    ImGui::PushStyleColor(ImGuiCol_PopupBg, ImVec4(0, 0, 0, 0));  // fundo e sombra desenhados à mão
+    if (ImGui::BeginPopup("##list", ImGuiWindowFlags_NoMove | ImGuiWindowFlags_AlwaysAutoResize)) {
+        ImDrawList* pl = ImGui::GetWindowDrawList();
+        const ImVec2 wa = ImGui::GetWindowPos(), wb(wa.x + ImGui::GetWindowWidth(), wa.y + ImGui::GetWindowHeight());
+        pl->PushClipRectFullScreen();
+        softShadow(pl, wa, wb, 12 * S, 14 * S, 0.12f, 5 * S);
+        pl->AddRectFilled(wa, wb, C::panel, 12 * S);
+        pl->AddRect(wa, wb, C::border, 12 * S);
+        pl->PopClipRect();
+        // todas as linhas com a mesma largura: a do campo ou a do nome mais longo (com limite)
+        const float rowH = 34 * S;
+        float rowW = std::max(width - 12 * S, 0.f);
+        for (const auto& d : devs)
+            rowW = std::max(rowW, std::min(40 * S + textSize(fUI_, d.name.c_str()).x + (d.isDefault ? 70 * S : 0.f) + 16 * S,
+                                           368 * S));
         for (int i = 0; i < (int)devs.size(); ++i) {
-            std::string label = devs[i].name + (devs[i].isDefault ? "  (padrão)" : "") + "##" + std::to_string(i);
-            if (ImGui::Selectable(label.c_str(), i == current)) {
+            ImGui::PushID(i);
+            const ImVec2 ra = ImGui::GetCursorScreenPos();
+            const float w = rowW;
+            if (ImGui::InvisibleButton("##row", ImVec2(w, rowH))) {
                 chosen = i;
-                changed = true;
+                changed = i != current;
+                ImGui::CloseCurrentPopup();
             }
+            const bool rh = ImGui::IsItemHovered(), sel = i == current;
+            const ImVec2 rb(ra.x + w, ra.y + rowH);
+            if (sel) pl->AddRectFilled(ra, rb, withAlpha(C::accent, 0.10f), 8 * S);
+            else if (rh) pl->AddRectFilled(ra, rb, C::panel3, 8 * S);
+            if (sel)
+                textCentered(pl, fSmall_, ImVec2(ra.x + 4 * S, ra.y), ImVec2(ra.x + 30 * S, rb.y), C::accent, ICON_FA_CHECK);
+            const float nx = ra.x + 32 * S, ny = ra.y + (rowH - fUI_->FontSize) * 0.5f;
+            pl->PushClipRect(ImVec2(nx, ra.y), ImVec2(rb.x - 8 * S, rb.y), true);
+            text(pl, fUI_, ImVec2(nx, ny), sel ? C::accent : C::text, devs[i].name.c_str());
+            if (devs[i].isDefault) {
+                const float tw = textSize(fUI_, devs[i].name.c_str()).x;
+                const char* tag = "PADRÃO";
+                const ImVec2 ts = textSize(fSmall_, tag);
+                const ImVec2 ta(nx + tw + 10 * S, ra.y + (rowH - ts.y) * 0.5f - 2 * S);
+                pl->AddRectFilled(ta, ImVec2(ta.x + ts.x + 12 * S, ta.y + ts.y + 4 * S), C::panel3, 5 * S);
+                text(pl, fSmall_, ImVec2(ta.x + 6 * S, ta.y + 2 * S), C::dim, tag);
+            }
+            pl->PopClipRect();
+            ImGui::PopID();
         }
-        if (devs.empty()) ImGui::TextDisabled("Nenhum dispositivo encontrado");
-        ImGui::EndCombo();
+        if (devs.empty()) {
+            ImGui::Dummy(ImVec2(rowW, 4 * S));
+            ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10 * S);
+            ImGui::TextDisabled("Nenhum dispositivo encontrado");
+            ImGui::Dummy(ImVec2(rowW, 4 * S));
+        }
+        ImGui::EndPopup();
     }
+    ImGui::PopStyleColor();
+    ImGui::PopStyleVar(4);
+    ImGui::PopID();
     return changed;
 }
 
@@ -1426,28 +1505,27 @@ void App::drawHeader(ImVec2 a, ImVec2 b) {
     const float pad = 18 * S, w = (b.x - a.x) - pad * 2;
     float x = a.x + pad, y = a.y + 18 * S;
 
-    auto label = [&](const char* icon, const char* s) {
-        std::string t = std::string(icon) + "  " + s;
-        text(dl, fSmall_, ImVec2(x, y), C::dim, t.c_str());
-        y += 18 * S;
+    auto label = [&](const char* s) {
+        text(dl, fSmall_, ImVec2(x + 2 * S, y), C::dim, s);
+        y += 20 * S;
     };
 
     // entrada
-    label(ICON_FA_MICROPHONE, "ENTRADA DE ÁUDIO");
+    label("ENTRADA DE ÁUDIO");
     ImGui::SetCursorScreenPos(ImVec2(x, y));
     ImGui::BeginDisabled(recording_);
     int chosen = -1;
-    float comboH = ImGui::GetFrameHeight();
-    if (deviceCombo("##input", eng_.inputs(), inIdx_, w, chosen)) selectInput(chosen);
-    y += comboH + 10 * S;
+    const float comboH = 40 * S;
+    if (deviceCombo("##input", ICON_FA_MICROPHONE, eng_.inputs(), inIdx_, w, chosen)) selectInput(chosen);
+    y += comboH + 14 * S;
 
     ImGui::EndDisabled();
 
     // saída
-    label(ICON_FA_HEADPHONES, "SAÍDA (MONITOR)");
+    label("SAÍDA (MONITOR)");
     ImGui::SetCursorScreenPos(ImVec2(x, y));
     chosen = -1;
-    if (deviceCombo("##output", eng_.outputs(), outIdx_, w, chosen)) selectOutput(chosen);
+    if (deviceCombo("##output", ICON_FA_HEADPHONES, eng_.outputs(), outIdx_, w, chosen)) selectOutput(chosen);
     y += comboH + 6 * S;
 
     std::string err = !inputErr_.empty() ? inputErr_ : outputErr_;
