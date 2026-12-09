@@ -1,22 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <!-- Simple Recorder — opção J6d (Fita, raios REC) -->
-  <rect width="100" height="100" rx="24" fill="#EEF0F4"/>
+  <!-- Simple Recorder — opção J6d (Fita), fundo preto e desenho branco -->
+  <rect width="100" height="100" rx="24" fill="#000000"/>
   <!-- carretéis: centros (31,47) e (69,47), anel r 13.28, traço 6.375 -->
-  <g fill="none" stroke="#4E68C8" stroke-width="6.375">
+  <g fill="none" stroke="#FFFFFF" stroke-width="6.375">
     <circle cx="31" cy="47" r="13.28"/>
     <circle cx="69" cy="47" r="13.28"/>
   </g>
-  <!-- raios: 3 por carretel, a 120°; azul no da esquerda, coral no da direita -->
-  <g fill="#4E68C8" transform="translate(31 47)">
+  <!-- raios: 3 por carretel, a 120°; todos brancos -->
+  <g fill="#FFFFFF" transform="translate(31 47)">
     <rect x="-1.9125" y="-10.094" width="3.825" height="7.4375" rx="1.594"/>
     <rect x="-1.9125" y="-10.094" width="3.825" height="7.4375" rx="1.594" transform="rotate(120)"/>
     <rect x="-1.9125" y="-10.094" width="3.825" height="7.4375" rx="1.594" transform="rotate(240)"/>
   </g>
-  <g fill="#CB585A" transform="translate(69 47)">
+  <g fill="#FFFFFF" transform="translate(69 47)">
     <rect x="-1.9125" y="-10.094" width="3.825" height="7.4375" rx="1.594"/>
     <rect x="-1.9125" y="-10.094" width="3.825" height="7.4375" rx="1.594" transform="rotate(120)"/>
     <rect x="-1.9125" y="-10.094" width="3.825" height="7.4375" rx="1.594" transform="rotate(240)"/>
   </g>
   <!-- fita -->
-  <path d="M31 64 H69" stroke="#4E68C8" stroke-width="6" stroke-linecap="round"/>
+  <path d="M31 64 H69" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
 </svg>

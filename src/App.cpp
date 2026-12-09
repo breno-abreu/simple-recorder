@@ -30,6 +30,7 @@ inline ImU32 bg, panel, panel2, panel3, hover, border, text, dim, faint, accent,
     yellow, orange, well, knobTop, knobBot, knobBorder, knobGroove, knobCenter, knobShadow, recIdleHover, recIdleHeld,
     ledOff, ledOffText, grid, selFill, playhead, errText, accentDeep;
 constexpr ImU32 white = IM_COL32(255, 255, 255, 255);
+constexpr ImU32 black = IM_COL32(0, 0, 0, 255);
 
 // Tema claro (único tema do app).
 void applyTheme() {
@@ -749,8 +750,8 @@ void App::modalTitle(const char* icon, ImU32 iconColor, const char* title) {
         return;
     }
     const float sz = 34 * S;
-    dl->AddRectFilled(p, ImVec2(p.x + sz, p.y + sz), withAlpha(iconColor, 0.14f), 9 * S);
-    textCentered(dl, fIcon_, p, ImVec2(p.x + sz, p.y + sz), iconColor, icon);
+    (void)iconColor;  // ícones sem fundo colorido: sempre pretos
+    textCentered(dl, fIcon_, p, ImVec2(p.x + sz, p.y + sz), C::black, icon);
     text(dl, fBold_, ImVec2(p.x + sz + 12 * S, p.y + (sz - fBold_->FontSize) * 0.5f), C::text, title);
     ImGui::Dummy(ImVec2(sz, sz));
     ImGui::Dummy(ImVec2(0, 2 * S));
@@ -1227,8 +1228,7 @@ bool App::deviceCombo(const char* id, const char* icon, const std::vector<AudioD
     dl->AddRect(p, e, open ? C::accent : hov ? C::faint : C::border, r, 0, open ? 1.5f * S : 1.f * S);
     const float isz = 26 * S;
     const ImVec2 ia(p.x + 7 * S, p.y + (h - isz) * 0.5f), ib(ia.x + isz, ia.y + isz);
-    dl->AddRectFilled(ia, ib, withAlpha(C::accent, (open || hov ? 0.16f : 0.11f) * a), 7 * S);
-    textCentered(dl, fIcon_, ia, ib, withAlpha(C::accent, a), icon);
+    textCentered(dl, fIcon_, ia, ib, withAlpha(C::black, a), icon);
     const char* name = current >= 0 && current < (int)devs.size() ? devs[current].name.c_str() : "Nenhum dispositivo";
     const float tx = ib.x + 10 * S, chevX = e.x - 26 * S;
     dl->PushClipRect(ImVec2(tx, p.y), ImVec2(chevX - 6 * S, e.y), true);
@@ -1746,9 +1746,7 @@ void App::drawLane(ImVec2 a, ImVec2 b) {
             textCentered(dl, fBold_, ImVec2(a.x, ta.y), ImVec2(b.x, sy1), C::dim, l1);
         } else {
         ImVec2 c((a.x + b.x) * 0.5f, (sy1 + tb.y) * 0.5f - 40 * S);
-        dl->AddCircleFilled(c, 34 * S, withAlpha(C::rec, 0.12f));
-        dl->AddCircle(c, 34 * S, withAlpha(C::rec, 0.35f), 0, 1.5f * S);
-        textCentered(dl, fIconLg_, ImVec2(c.x - 30, c.y - 30), ImVec2(c.x + 30, c.y + 30), C::rec, ICON_FA_MICROPHONE);
+        textCentered(dl, fIconLg_, ImVec2(c.x - 30, c.y - 30), ImVec2(c.x + 30, c.y + 30), C::black, ICON_FA_MICROPHONE);
         ImVec2 s1 = textSize(fBold_, l1);
         text(dl, fBold_, ImVec2(c.x - s1.x * 0.5f, c.y + 48 * S), C::text, l1);
         std::string l2 = inIdx_ >= 0 && inIdx_ < (int)eng_.inputs().size() ? "Entrada: " + eng_.inputs()[inIdx_].name

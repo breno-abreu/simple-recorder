@@ -20,14 +20,14 @@ foreach ($s in $sizes) {
     $g = [Drawing.Graphics]::FromImage($bmp)
     $g.SmoothingMode = 'AntiAlias'; $g.PixelOffsetMode = 'HighQuality'; $g.Clear([Drawing.Color]::Transparent)
     $k = $s / 100.0
-    # J6d: fundo claro, dois carretéis azuis (raios do direito em coral) e a fita embaixo
-    $blue = [Drawing.Color]::FromArgb(0x4E, 0x68, 0xC8)
-    RoundRect $g (New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb(0xEE, 0xF0, 0xF4))) 0 0 $s $s (24 * $k)
-    $ring = New-Object Drawing.Pen $blue, ([single](6.375 * $k))
+    # J6d: fundo preto, dois carretéis brancos e a fita embaixo
+    $fg = [Drawing.Color]::White
+    RoundRect $g (New-Object Drawing.SolidBrush ([Drawing.Color]::Black)) 0 0 $s $s (24 * $k)
+    $ring = New-Object Drawing.Pen $fg, ([single](6.375 * $k))
     foreach ($cx in 31, 69) {
         $r = 13.28
         $g.DrawEllipse($ring, [single](($cx - $r) * $k), [single]((47 - $r) * $k), [single](2 * $r * $k), [single](2 * $r * $k))
-        $spoke = New-Object Drawing.SolidBrush ($(if ($cx -eq 31) { $blue } else { [Drawing.Color]::FromArgb(0xCB, 0x58, 0x5A) }))
+        $spoke = New-Object Drawing.SolidBrush $fg
         foreach ($ang in 0, 120, 240) {
             $st = $g.Save()
             $g.TranslateTransform([single]($cx * $k), [single](47 * $k)); $g.RotateTransform($ang)
@@ -35,7 +35,7 @@ foreach ($s in $sizes) {
             $g.Restore($st)
         }
     }
-    $tape = New-Object Drawing.Pen $blue, ([single](6 * $k))
+    $tape = New-Object Drawing.Pen $fg, ([single](6 * $k))
     $tape.StartCap = 'Round'; $tape.EndCap = 'Round'
     $g.DrawLine($tape, [single](31 * $k), [single](64 * $k), [single](69 * $k), [single](64 * $k))
     $g.Dispose()
