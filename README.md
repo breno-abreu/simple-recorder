@@ -1,48 +1,51 @@
 # Simple Recorder
 
-Gravador de áudio minimalista de uma faixa, em C++ (Windows).
+A minimalist single-track audio recorder for Windows, written in C++.
 
-## Compilar
+## Building
 
-Requisitos: Visual Studio 2022+ com "Desenvolvimento para desktop com C++" (já traz CMake, Ninja e vcpkg).
+Requirements: Visual Studio 2022 or newer with the "Desktop development with C++" workload (it already includes CMake, Ninja and vcpkg).
 
 ```
 build.bat
 ```
 
-Cada build atualiza a **versão de release** em `release\SimpleRecorder.exe`. É um arquivo único, com fontes e ícones embutidos e sem DLLs, então dá para copiar para qualquer lugar. A versão aparece na barra de status e em Propriedades → Detalhes do arquivo, e é definida em `CMakeLists.txt`.
+Every build updates the **release version** at `release\SimpleRecorder.exe`. It is a single file with the fonts and icons embedded and no DLLs, so you can copy it anywhere. The version is shown in the status bar and in Properties → Details, and it is set in `CMakeLists.txt`.
 
-## Uso
+## Usage
 
-| Ação | Como |
+When the app starts, it asks for the name of a new project, or lets you open an existing one.
+
+| Action | How |
 |---|---|
-| Gravar / parar | **R** (grava a partir do cursor, sobrescrevendo o que houver ali) |
-| Tocar / pausar | **Espaço** |
-| Ir ao início / fim | **Home** / **End** |
-| Selecionar | Clicar e arrastar na faixa (Shift+clique estende). Um clique na barra do clipe seleciona a faixa inteira |
-| Apagar seleção | **Delete** (deixa silêncio) · **Shift+Delete** (apaga e junta) |
-| Mover a faixa no tempo | Arrastar a barra do clipe (ou Alt+arrastar), ou **← →** (10 ms; com Shift, 100 ms) |
-| Volume da faixa | Fader de −∞ a +24 dB. Duplo clique volta a 0 dB; Ctrl+arrastar faz ajuste fino; a roda do mouse muda 0,5 dB |
-| Zoom | Ctrl ou Alt + roda do mouse, Ctrl+= / Ctrl+- e Ctrl+0 (ajustar à tela) |
-| Altura da faixa | Arraste a borda de baixo da faixa (duplo clique volta ao padrão). A altura fica salva e vale para os próximos projetos |
-| Desfazer / refazer | Ctrl+Z / Ctrl+Y |
-| Novo / abrir / salvar / exportar | Ctrl+N (pergunta o nome do projeto) / Ctrl+O / Ctrl+S (Ctrl+Shift+S = salvar como) / Ctrl+E |
+| Record / stop | **R** (records from the playhead, overwriting whatever is there) |
+| Play / pause | **Space** |
+| Go to start / end | **Home** / **End** |
+| Select | Click and drag on the track (Shift+click extends). A single click on the clip bar selects the whole track |
+| Delete selection | **Delete** (leaves silence) · **Shift+Delete** (deletes and closes the gap) |
+| Move the track in time | Drag the clip bar (or Alt+drag), or **← →** (10 ms; 100 ms with Shift) |
+| Track volume | Fader from −∞ to +24 dB. Double-click resets to 0 dB; Ctrl+drag for fine control; the mouse wheel changes 0.5 dB |
+| Zoom | Ctrl or Alt + mouse wheel, Ctrl+= / Ctrl+- and Ctrl+0 (fit to screen) |
+| Track height | Drag the bottom edge of the track (double-click resets it). The height is saved and applies to future projects |
+| Undo / redo | Ctrl+Z / Ctrl+Y |
+| New / open / save / export | Ctrl+N (asks for the project name) / Ctrl+O / Ctrl+S (Ctrl+Shift+S = save as) / Ctrl+E |
+| Refresh audio devices | The ⟳ button in the toolbar (use it after connecting or turning on your interface) |
 
-**Medidores:** IN mostra a entrada crua; OUT mostra o sinal depois do fader (na reprodução, o que está tocando). O LED **CLIP** fica laranja acima de −3 dBFS e vermelho (travado) quando passa de 0 dBFS. Clique nele para limpar. Com o volume acima de 0 dB, a forma de onda fica vermelha nos trechos que vão clipar.
+**Meters:** IN shows the raw input; OUT shows the signal after the fader (during playback, what is playing). The **CLIP** LED turns orange above −3 dBFS and red (latched) when the signal goes over 0 dBFS. Click it to clear. With the volume above 0 dB, the waveform turns red where it would clip.
 
-**Entrada:** se a Roland TRI-CAPTURE estiver conectada, ela é escolhida automaticamente. Em "Canais" dá para gravar em estéreo (1+2) ou só a entrada 1 ou 2 (em mono, nos dois lados).
+**Input:** if a Roland TRI-CAPTURE is connected, it is selected automatically. Recording is always stereo (inputs 1 + 2).
 
-**Projeto (`.srproj`):** arquivo binário com o áudio em 32-bit float sem perdas, mais o volume, a posição da faixa, as entradas e a visualização.
+**Project (`.srproj`):** a binary file with the audio in lossless 32-bit float, plus the volume, the track position, the selected devices and the view.
 
-**Exportar (Ctrl+E):** abre um menu onde você só escolhe **WAV** (24-bit, 48 kHz, estéreo, sem perdas) ou **MP3** (320 kbps, 48 kHz, estéreo). A exportação vai de 0:00 até o fim da faixa, com o volume do fader aplicado. O formato escolhido fica salvo para a próxima vez.
+**Export (Ctrl+E):** opens a menu where you only choose **WAV** (24-bit, 48 kHz, stereo, lossless) or **MP3** (320 kbps, 48 kHz, stereo). The export goes from 0:00 to the end of the track, with the fader volume applied. The chosen format is remembered for next time.
 
-## Bibliotecas e licenças (todas livres para uso pessoal)
+## Libraries and licenses (all free for personal use)
 
-| Componente | Licença |
+| Component | License |
 |---|---|
-| [miniaudio](https://miniaud.io) (áudio, WASAPI) | Domínio público / MIT-0 |
-| [Dear ImGui](https://github.com/ocornut/imgui) (interface) | MIT |
-| [LAME](https://lame.sourceforge.io) (MP3, via vcpkg) | LGPL. As patentes do MP3 expiraram em 2017 |
-| [Font Awesome Free 6](https://fontawesome.com) (ícones) | SIL OFL 1.1 (fonte) / CC BY 4.0 (ícones) |
-| [Inter](https://rsms.me/inter/) (fonte do texto) | SIL OFL 1.1 |
+| [miniaudio](https://miniaud.io) (audio, WASAPI) | Public domain / MIT-0 |
+| [Dear ImGui](https://github.com/ocornut/imgui) (user interface) | MIT |
+| [LAME](https://lame.sourceforge.io) (MP3, via vcpkg) | LGPL. The MP3 patents expired in 2017 |
+| [Font Awesome Free 6](https://fontawesome.com) (icons) | SIL OFL 1.1 (font) / CC BY 4.0 (icons) |
+| [Inter](https://rsms.me/inter/) (text font) | SIL OFL 1.1 |
 | [IconFontCppHeaders](https://github.com/juliettef/IconFontCppHeaders) | zlib |
