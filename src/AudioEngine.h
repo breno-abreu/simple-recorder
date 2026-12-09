@@ -31,6 +31,9 @@ public:
     void closeInput();
     void closeOutput();
     bool inputOpen() const { return capOpen_; }
+    // A entrada foi aberta mas parou sozinha (o WASAPI desliga o dispositivo em caso de erro
+    // ou se ficar 5 s sem receber dados, e não religa por conta própria).
+    bool inputStalled() const { return capOpen_ && !ma_device_is_started(&cap_); }
     bool outputOpen() const { return playOpen_; }
     const char* backendName() const;
 

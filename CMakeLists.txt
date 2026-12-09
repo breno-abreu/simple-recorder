@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 # Versão do app: aumente a cada alteração (aparece na barra de status e nas propriedades do .exe).
-project(SimpleRecorder VERSION 1.12.0 LANGUAGES C CXX RC)
+project(SimpleRecorder VERSION 1.12.1 LANGUAGES C CXX RC)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

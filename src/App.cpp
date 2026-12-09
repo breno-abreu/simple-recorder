@@ -370,6 +370,7 @@ void App::saveSettings() {
 void App::tick() {
     if (eng_.isPlaying()) playhead_ = eng_.position();
     drainCapture();
+    watchInput();
     if (exporting_ && exportDone_) {
         exportThread_.join();
         exporting_ = false;
@@ -399,6 +400,45 @@ void App::drainCapture() {
             peaks_.update(track_, recPos_ - track_.offset, recPos_ - track_.offset + (int64_t)n);
         recPos_ += (int64_t)n;
         playhead_ = recPos_;
+    }
+}
+
+// O Windows pode desligar a entrada no meio do uso (interface USB que oscila, troca de formato no
+// painel de som, suspensão, driver que trava por alguns segundos). Antes, o app continuava achando
+// que a entrada estava aberta e a gravação ficava parada para sempre. Aqui a entrada é reaberta
+// sozinha, tentando de novo a cada segundo até a interface voltar.
+void App::watchInput() {
+    if (lostInput_.empty()) {
+        if (!eng_.inputStalled()) return;
+        lostInput_ = inIdx_ >= 0 && inIdx_ < (int)eng_.inputs().size() ? eng_.inputs()[inIdx_].name : "";
+        if (lostInput_.empty()) return;
+        inputRetryAt_ = 0;
+        toast("A entrada de áudio parou de responder. Tentando reconectar...", true);
+    }
+    const uint64_t now = GetTickCount64();
+    if (now < inputRetryAt_) return;
+    inputRetryAt_ = now + 1000;
+
+    const std::string outName = outIdx_ >= 0 && outIdx_ < (int)eng_.outputs().size() ? eng_.outputs()[outIdx_].name : "";
+    eng_.refreshDevices();  // os IDs podem mudar quando a interface reaparece
+    int ni = -1, no = -1;
+    for (int i = 0; i < (int)eng_.inputs().size(); ++i)
+        if (eng_.inputs()[i].name == lostInput_) ni = i;
+    for (int i = 0; i < (int)eng_.outputs().size(); ++i)
+        if (eng_.outputs()[i].name == outName) no = i;
+    outIdx_ = no;  // a saída continua aberta; só acompanha a nova ordem da lista
+
+    std::string err;
+    if (ni >= 0 && eng_.openInput(ni, err)) {
+        inIdx_ = ni;
+        eng_.setInputMode(inputMode_);
+        inL_ = inR_ = MeterState{};
+        inputErr_.clear();
+        lostInput_.clear();
+        toast(recording_ ? "Entrada de áudio reconectada. A gravação continua." : "Entrada de áudio reconectada.");
+    } else {
+        inIdx_ = ni;
+        inputErr_ = "Entrada desconectada: " + lostInput_ + ". Tentando reconectar...";
     }
 }
 
@@ -1025,6 +1065,7 @@ void App::refreshDevices() {
 void App::selectInput(int index) {
     if (recording_) return;
     inputErr_.clear();
+    lostInput_.clear();  // escolha manual cancela a reconexão automática
     inIdx_ = index;
     if (index < 0) {
         eng_.closeInput();

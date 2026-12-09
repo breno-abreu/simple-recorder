@@ -43,6 +43,7 @@ private:
     void toggleRecord();
     void stopRecording();
     void drainCapture();
+    void watchInput();
     void seek(int64_t frame);
     void deleteSelection(bool ripple);
     void nudgeTrack(int64_t delta);
@@ -124,6 +125,8 @@ private:
     int inputMode_ = 0;
     int inIdx_ = -1, outIdx_ = -1;
     std::string inputErr_, outputErr_;
+    std::string lostInput_;       // nome da entrada que parou sozinha e está sendo reconectada
+    uint64_t inputRetryAt_ = 0;   // próxima tentativa de reconexão (GetTickCount64)
 
     bool recording_ = false;
     int64_t recPos_ = 0;
