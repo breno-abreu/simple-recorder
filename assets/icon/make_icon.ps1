@@ -1,4 +1,4 @@
-# Gera app.ico (16 a 256 px) a partir do desenho de app-icon.svg, usando System.Drawing.
+﻿# Gera app.ico (16 a 256 px) a partir do desenho de app-icon.svg, usando System.Drawing.
 # Uso: powershell -NoProfile -File make_icon.ps1
 Add-Type -AssemblyName System.Drawing
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -20,13 +20,24 @@ foreach ($s in $sizes) {
     $g = [Drawing.Graphics]::FromImage($bmp)
     $g.SmoothingMode = 'AntiAlias'; $g.PixelOffsetMode = 'HighQuality'; $g.Clear([Drawing.Color]::Transparent)
     $k = $s / 100.0
-    RoundRect $g (New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb(0x4E, 0x68, 0xC8))) 0 0 $s $s (24 * $k)
-    $white = New-Object Drawing.SolidBrush ([Drawing.Color]::White)
-    foreach ($b in @(@(21, 40, 20), @(34, 28, 44), @(47, 18, 64), @(60, 32, 36), @(73, 43, 14))) {
-        RoundRect $g $white ($b[0] * $k) ($b[1] * $k) (8 * $k) ($b[2] * $k) (4 * $k)
+    # J6d: fundo claro, dois carretéis azuis (raios do direito em coral) e a fita embaixo
+    $blue = [Drawing.Color]::FromArgb(0x4E, 0x68, 0xC8)
+    RoundRect $g (New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb(0xEE, 0xF0, 0xF4))) 0 0 $s $s (24 * $k)
+    $ring = New-Object Drawing.Pen $blue, ([single](6.375 * $k))
+    foreach ($cx in 31, 69) {
+        $r = 13.28
+        $g.DrawEllipse($ring, [single](($cx - $r) * $k), [single]((47 - $r) * $k), [single](2 * $r * $k), [single](2 * $r * $k))
+        $spoke = New-Object Drawing.SolidBrush ($(if ($cx -eq 31) { $blue } else { [Drawing.Color]::FromArgb(0xCB, 0x58, 0x5A) }))
+        foreach ($ang in 0, 120, 240) {
+            $st = $g.Save()
+            $g.TranslateTransform([single]($cx * $k), [single](47 * $k)); $g.RotateTransform($ang)
+            RoundRect $g $spoke (-1.9125 * $k) (-10.094 * $k) (3.825 * $k) (7.4375 * $k) (1.594 * $k)
+            $g.Restore($st)
+        }
     }
-    $coral = New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb(0xE0, 0x8A, 0x8B))
-    $g.FillEllipse($coral, [single]((80 - 7) * $k), [single]((20 - 7) * $k), [single](14 * $k), [single](14 * $k))
+    $tape = New-Object Drawing.Pen $blue, ([single](6 * $k))
+    $tape.StartCap = 'Round'; $tape.EndCap = 'Round'
+    $g.DrawLine($tape, [single](31 * $k), [single](64 * $k), [single](69 * $k), [single](64 * $k))
     $g.Dispose()
     $ms = New-Object IO.MemoryStream; $bmp.Save($ms, [Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
     $pngs += , $ms.ToArray()
