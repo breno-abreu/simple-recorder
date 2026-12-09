@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Simple Recorder — opção A (Ondas) -->
+  <rect width="100" height="100" rx="24" fill="#4E68C8"/>
+  <g fill="#FFFFFF">
+    <rect x="21" y="40" width="8" height="20" rx="4"/>
+    <rect x="34" y="28" width="8" height="44" rx="4"/>
+    <rect x="47" y="18" width="8" height="64" rx="4"/>
+    <rect x="60" y="32" width="8" height="36" rx="4"/>
+    <rect x="73" y="43" width="8" height="14" rx="4"/>
+  </g>
+  <circle cx="80" cy="20" r="7" fill="#E08A8B"/>
+</svg>
